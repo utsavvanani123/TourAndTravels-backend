@@ -18,5 +18,4 @@ router.get("/:id", getPackage);
 router.post("/add", authMiddleware, adminMiddleware, upload.array("images", 6), createPackage);
 router.put("/:id", authMiddleware, adminMiddleware, upload.array("images", 6), updatePackage);
 router.delete("/:id", authMiddleware, adminMiddleware, deletePackage);
-
 module.exports = router;

@@ -11,6 +11,9 @@ const authMiddleware = async (req, res, next) => {
     if (!req.user) return res.status(401).json({ msg: "User not found" });
     next();
   } catch (err) {
+    if (err.name === 'TokenExpiredError') {
+      return res.status(401).json({ message: 'Token expired' });
+    }
     res.status(401).json({ msg: "Invalid token" });
   }
 };

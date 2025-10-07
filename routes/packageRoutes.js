@@ -1,6 +1,6 @@
 const express = require("express");
 const router = express.Router();
-const { authMiddleware, adminMiddleware } = require("../middleware/authMiddleware");
+const { authMiddleware, adminMiddleware, upload } = require("../middleware");
 const {
   getAllPackages,
   getPackage,
@@ -8,7 +8,6 @@ const {
   updatePackage,
   deletePackage,
 } = require("../controllers/packageController");
-const upload = require("../middleware/multerConfig");
 
 // Public routes
 router.get("/", getAllPackages);

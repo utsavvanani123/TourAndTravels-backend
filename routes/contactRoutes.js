@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const { createContact, getContacts, deleteContact } = require("../controllers/contactController");
-const { authMiddleware, adminMiddleware } = require("../middleware/authMiddleware");
+const { authMiddleware, adminMiddleware } = require("../middleware");
 
 // Public: create a contact message
 router.post("/", createContact);

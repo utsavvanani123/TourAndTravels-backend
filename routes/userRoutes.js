@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const { getUsers, createUser } = require("../controllers/userController");
-const { authMiddleware, adminMiddleware } = require("../middleware/authMiddleware");
+const { authMiddleware, adminMiddleware, upload } = require("../middleware");
 
 // Admin: list users
 router.get("/", authMiddleware, adminMiddleware, getUsers);

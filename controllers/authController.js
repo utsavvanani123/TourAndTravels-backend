@@ -26,7 +26,7 @@ exports.login = async (req, res) => {
 
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) return res.status(400).json({ msg: "Invalid Credentials" });
-    const token = jwt.sign({ id: user._id ,role: user.role }, "mysecretkey", { expiresIn: "1m" });
+    const token = jwt.sign({ id: user._id ,role: user.role }, "mysecretkey", { expiresIn: "3h" });
     res.json({ token, user: { username: user.username, email: user.email } });
     
   } catch (err) {

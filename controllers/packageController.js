@@ -20,9 +20,51 @@ exports.createPackage = async (req, res) => {
 };
 exports.getAllPackages = async (req, res) => {
   try {
-    const list = await Package.find().sort({ createdAt: -1 });
-    res.json(list);
+    const paramsFromBody = (req.body && req.body.filter) || {};
+    const filters = { ...(req.query || {}), ...paramsFromBody };
+    const filter = {};
+
+    if (filters.title) {
+      filter.title = { $regex: filters.title, $options: "i" };
+    }
+
+    const priceRange = {};
+    if (filters.minPrice !== undefined) {
+      const minPrice = Number(filters.minPrice);
+      if (!Number.isNaN(minPrice)) {
+        priceRange.$gte = minPrice;
+      }
+    }
+    if (filters.maxPrice !== undefined) {
+      const maxPrice = Number(filters.maxPrice);
+      if (!Number.isNaN(maxPrice)) {
+        priceRange.$lte = maxPrice;
+      }
+    }
+    if (Object.keys(priceRange).length > 0) {
+      filter.price = priceRange;
+    }
+
+    if (filters.durationDays !== undefined) {
+      const durationDays = Number(filters.durationDays);
+      if (!Number.isNaN(durationDays)) {
+        filter.durationDays = durationDays;
+      }
+    }
+
+    const packages = await Package.find(filter).sort({ createdAt: -1 });
+    res.status(200).json(packages);
   } catch (err) {
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+exports.getAllPackagestitle = async (req, res) => {
+  try {
+    const packages = await Package.find().sort({ title: 1 }).select("title");
+    const titles = packages.map((pkg) => pkg.title).filter(Boolean);
+    res.status(200).json(titles);
+  } catch (error) {
     res.status(500).json({ message: "Server error" });
   }
 };
@@ -32,7 +74,7 @@ exports.getPackage = async (req, res) => {
     const { id } = req.params;
     const pkg = await Package.findById(id);
     if (!pkg) return res.status(404).json({ message: "Package not found" });
-    res.json(pkg);
+    res.status(200).json(pkg);
   } catch (err) {
     res.status(500).json({ message: "Server error" });
   }
@@ -58,7 +100,7 @@ exports.updatePackage = async (req, res) => {
     if (durationDays !== undefined) pkg.durationDays = durationDays;
 
     await pkg.save();
-    res.json(pkg);
+    res.status(200).json(pkg);
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: "Server error" });
@@ -70,7 +112,7 @@ exports.deletePackage = async (req, res) => {
     const { id } = req.params;
     const pkg = await Package.findByIdAndDelete(id);
     if (!pkg) return res.status(404).json({ message: "Package not found" });
-    res.json({ message: "Deleted" });
+    res.status(200).json({ message: "Deleted" });
   } catch (err) {
     res.status(500).json({ message: "Server error" });
   }
